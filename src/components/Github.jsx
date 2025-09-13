@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 const Github = () => {
   const [username, setUsername] = useState("");
   const [data, setData] = useState(null);
+//   const [repos, setRepos] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,6 +22,8 @@ const Github = () => {
       );
       console.log("response", response.data);
       setData(response.data);
+
+
     }catch(err) {
         console.log(err);
         setData(null)

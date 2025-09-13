@@ -6,20 +6,18 @@ import {
   TextField,
   Button,
   Typography,
-  CircularProgress,
-  Alert,
   Avatar,
   List,
   ListItem,
   ListItemText,
-  Link,
   Stack,
   IconButton,
 } from "@mui/material";
-import { GitHub, OpenInNew, Star, ForkRight } from "@mui/icons-material";
+import { OpenInNew, Star } from "@mui/icons-material";
+import ForkRightIcon from "@mui/icons-material/ForkRight";
 import { toast } from "sonner";
 
-const GithubApp = () => {
+const GithubAppNew = () => {
   const [username, setUsername] = useState("");
   const [userData, setUserData] = useState(null);
   const [repos, setRepos] = useState([]);
@@ -39,25 +37,24 @@ const GithubApp = () => {
     }
 
     try {
-      const userResponse = await axios.get(
+      const Response = await axios.get(
         `https://api.github.com/users/${username}`
       );
-      toast.success("Fetch Data Succesfully");
-    //   console.log(" user fetch respose:  ", userResponse?.data);
-      setUserData(userResponse?.data);
+      toast.success("FetchData Succesfully");
+      //console.log("respose", Response?.data);
+      setUserData(Response?.data);
 
       const reposResponse = await axios.get(
         `https://api.github.com/users/${username}/repos`
       );
-    //   console.log("Repos fetch respose: ", reposResponse?.data);
+      //console.log("Reposrespose", reposResponse?.data);
 
       setRepos(reposResponse?.data);
     } catch (err) {
       if (err.response && err.response.status === 404) {
         setError(`User "${username}" not found.`);
-        // toast.error(`User "${username}" not found.`)
       } else {
-        setError("Unable to fetch the data. Please try again later.");
+        setError("Show some error");
       }
       console.error(err);
     } finally {
@@ -69,23 +66,20 @@ const GithubApp = () => {
     <>
       <Box
         sx={{
-          minHeight: "100vh",
+          minHeight: "80vh",
           backgroundColor: "#f0f2f5",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          py: 4,
-          px: 2,
         }}
       >
         <Container
           maxWidth="sm"
           sx={{
             backgroundColor: "white",
-            p: 4,
             borderRadius: "8px",
-            boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+            boxShadow: "0 4px 12px rgba(26, 30, 230, 0.1)",
           }}
         >
           <Typography
@@ -94,7 +88,7 @@ const GithubApp = () => {
             gutterBottom
             sx={{ textAlign: "center", fontWeight: "bold" }}
           >
-            GitHub Profile Finder
+            GITHUB PROFILE
           </Typography>
           <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
             <TextField
@@ -104,26 +98,13 @@ const GithubApp = () => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
-            <Button
-              variant="contained"
-              onClick={fetchData}
-              disabled={loading}
-              endIcon={<GitHub />}
-            >
+            <Button variant="contained" onClick={fetchData} disabled={loading}>
               Search
             </Button>
           </Stack>
 
-          {loading && (
-            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <CircularProgress />
-            </Box>
-          )}
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {error}
-            </Alert>
-          )}
+          {loading && <p>LOADING.......</p>}
+          {error && <p>{error}</p>}
 
           {userData && (
             <Box sx={{ mt: 4 }}>
@@ -137,7 +118,7 @@ const GithubApp = () => {
               >
                 <Avatar
                   src={userData.avatar_url}
-                  sx={{ width: 100, height: 100, mb: 2 }}
+                  sx={{ width: 120, height: 120, mb: 2 }}
                 />
                 <Typography
                   variant="h6"
@@ -147,11 +128,7 @@ const GithubApp = () => {
                   {userData.name || userData.login}
                 </Typography>
                 {userData.bio && (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ mt: 1, textAlign: "center" }}
-                  >
+                  <Typography variant="body2" sx={{ textAlign: "center" }}>
                     {userData.bio}
                   </Typography>
                 )}
@@ -164,10 +141,10 @@ const GithubApp = () => {
                 sx={{ mb: 2 }}
               >
                 <Typography variant="body2">
-                  Followers: <b>{userData.followers}</b>
+                  FOLLOWER: <b>{userData.followers}</b>
                 </Typography>
                 <Typography variant="body2">
-                  Following: <b>{userData.following}</b>
+                  FOLLOWING: <b>{userData.following}</b>
                 </Typography>
               </Stack>
 
@@ -180,15 +157,15 @@ const GithubApp = () => {
                   size="small"
                   endIcon={<OpenInNew />}
                 >
-                  View Profile
+                  PROFILE
                 </Button>
               </Box>
 
               <Typography variant="h6" component="h3" gutterBottom>
-                Repositories ({repos.length})
+                REPOS ({repos.length})
               </Typography>
               {repos?.length > 0 ? (
-                <List sx={{ maxHeight: 240, overflow: "auto" }}>
+                <List sx={{ maxHeight: 270, overflow: "auto" }}>
                   {repos?.map((repo) => (
                     <ListItem
                       key={repo.id}
@@ -214,25 +191,23 @@ const GithubApp = () => {
                           alignItems="center"
                           spacing={0.5}
                         >
-                          <Star
-                            sx={{ fontSize: 16, color: "text.secondary" }}
-                          />
-                          <Typography variant="body2" color="text.secondary">
+                          <Star sx={{ fontSize: 16 }} />
+
+                          <Typography variant="body2">
                             {repo.stargazers_count}
                           </Typography>
                         </Stack>
+                        <ForkRightIcon />
                         <Stack
                           direction="row"
                           alignItems="center"
                           spacing={0.5}
                         >
-                          <ForkRight
-                            sx={{ fontSize: 16, color: "text.secondary" }}
-                          />
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2">
                             {repo.forks_count}
                           </Typography>
                         </Stack>
+
                         <IconButton
                           href={repo.html_url}
                           target="_blank"
@@ -246,9 +221,7 @@ const GithubApp = () => {
                   ))}
                 </List>
               ) : (
-                <Typography variant="body2" color="text.secondary">
-                  No public repositories found.
-                </Typography>
+                <Typography>Not found</Typography>
               )}
             </Box>
           )}
@@ -258,4 +231,4 @@ const GithubApp = () => {
   );
 };
 
-export default GithubApp;
+export default GithubAppNew;
